@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plass</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --primary-bg: #ffffff;
+            --user-bubble-bg: #E8E8E8;
+            --ai-bubble-bg: #FFFFFF;
+            --user-bubble-text: #000000;
+            --ai-bubble-text: #000000;
+            --text-color: #000000;
+            --text-secondary: #606060;
+            --border-color: #dee2e6;
+            --header-bg: #F0F0F0;
+            --header-text: #000000;
+            --input-bg: #F0F0F0;
+            --input-border: #E0E0E0;
+            --send-button-bg: #000000;
+            --send-button-text: #FFFFFF;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --border-radius-sm: 6px;
+            --border-radius-md: 9px;
+            --border-radius-lg: 12px;
+            --spacing-sm: 6px;
+            --spacing-md: 12px;
+            --spacing-lg: 18px;
+            --reply-border-color: #B0B0B0;
+        }
+        * {
+            margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            height: 100%;
+            font-size: 14px;
+        }
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            width: 100vw;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 800px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            background-color: #FFFFFF;
+            color: var(--header-text);
+            z-index: 100;
+        }
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+        }
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .header-model-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 15px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s ease;
+        }
+        .header-model-btn:hover {
+            background-color: #d0d0d0;
+        }
+        .header-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-menu button, .header-menu a {
+            background: none;
+            border: none;
+            color: var(--header-text);
+            font-size: 18px;
+            cursor: pointer;
+            transition: color 0.2s;
+            text-decoration: none;
+        }
+        .header-menu button:hover, .header-menu a:hover {
+            color: rgba(0, 0, 0, 0.7);
+        }
+        .menu-icon {
+            font-size: 22px;
+        }
+        .menu-btn-left {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            font-size: 22px;
+        }
+        .menu-btn-left img {
+            width: 24px;
+            height: 24px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            padding-top: calc(var(--spacing-md) + 10px);
+            padding-bottom: calc(var(--spacing-lg) + 55px + 70px);
+            overflow-y: auto;
+            padding-left: var(--spacing-md);
+            padding-right: var(--spacing-md);
+            position: relative;
+        }
+        .no-messages-message {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 16px;
+            padding: var(--spacing-md);
+            margin-top: auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+        }
+        .main-icon-container {
+            width: 150px;
+            height: 150px;
+            opacity: 0.1;
+            margin-bottom: 5px;
+        }
+        .main-icon-container img {
+            width: 100%;
+            height: 100%;
+        }
+        .welcome-text {
+            display: block;
+            font-weight: 500;
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+        .sub-text {
+            display: none;
+        }
+        .date-divider {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 12px;
+            padding: var(--spacing-sm) 0;
+            margin: var(--spacing-sm) 0;
+        }
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-bottom: var(--spacing-md);
+            flex-grow: 1;
+        }
+        .message-bubble {
+            max-width: 80%;
+            padding: 10px 12px;
+            border-radius: var(--border-radius-md);
+            word-wrap: break-word;
+            line-height: 1.4;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+        .message-bubble.selected {
+            border: 2px solid var(--send-button-bg);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+        .message-header {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .user-message-header {
+            color: #000000;
+        }
+        .ai-message-header {
+            color: #404040;
+            display: flex;
+            align-items: center;
+        }
+        .ai-message-header img {
+            width: 20px;
+            height: 20px;
+            margin-right: 4px;
+        }
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--user-bubble-bg);
+            color: var(--user-bubble-text);
+            border-bottom-right-radius: 4px;
+            position: relative;
+        }
+        .ai-message {
+            align-self: flex-start;
+            background-color: var(--ai-bubble-bg);
+            color: var(--ai-bubble-text);
+            border-bottom-left-radius: 4px;
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            border: none;
+            box-shadow: none;
+        }
+        .message-timestamp {
+            font-size: 9px;
+            margin-top: 4px;
+            opacity: 0.8;
+            color: var(--text-secondary);
+        }
+        .user-message .message-timestamp {
+            text-align: right;
+        }
+        .ai-message .message-timestamp {
+            text-align: left;
+        }
+        .message-content {
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .message-content h1, .message-content h2, .message-content h3 {
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        .message-content h1 { font-size: 1.5em; }
+        .message-content h2 { font-size: 1.3em; }
+        .message-content h3 { font-size: 1.1em; }
+        .message-content p {
+            margin-bottom: 5px;
+        }
+        .message-content ul, .message-content ol {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        .message-content li {
+            margin-bottom: 2px;
+        }
+        .message-content strong, .message-content b {
+            font-weight: 600;
+        }
+        .message-content em, .message-content i {
+            font-style: italic;
+        }
+        .code-container {
+            background-color: #2b2b2b;
+            color: #fff;
+            padding: 8px;
+            border-radius: 8px;
+            overflow-x: auto;
+            position: relative;
+            margin-top: 5px;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            color: #ccc;
+        }
+        .code-name {
+            font-weight: 500;
+        }
+        .copy-button {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .copy-button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .message-content pre {
+            background-color: transparent;
+            padding: 0;
+            margin: 0;
+            border-radius: 0;
+            overflow-x: auto;
+        }
+        .message-content pre code {
+            font-family: monospace;
+            display: block;
+            white-space: pre;
+            background-color: transparent;
+            padding: 0;
+            font-size: 0.9em;
+            color: #fff;
+        }
+        .message-content a {
+            color: #000000;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+        .message-content a:hover {
+            color: #606060;
+        }
+        .link-preview {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            margin-top: 6px;
+            background-color: #f7f9fa;
+        }
+        .link-icon {
+            font-size: 16px;
+            color: #000000;
+        }
+        .link-text {
+            font-size: 12px;
+            color: #000000;
+            font-weight: 500;
+        }
+        .link-text a {
+            color: #000000;
+            text-decoration: underline;
+        }
+        .youtube-player-container {
+            display: none;
+        }
+        .input-area {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 800px;
+            background-color: transparent;
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+            z-index: 90;
+        }
+        .input-controls {
+            display: flex;
+            width: 100%;
+            gap: 6px;
+            align-items: flex-end;
+            background-color: var(--primary-bg);
+            border-radius: 20px;
+            padding: 4px;
+            box-shadow: 0 -2px 8px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .chat-input {
+            flex-grow: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 18px;
+            font-size: 14px;
+            background-color: transparent;
+            color: var(--text-color);
+            resize: none;
+            min-height: 36px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .chat-input:focus {
+            outline: none;
+        }
+        .send-button, .attachment-button, .emoji-button, .menu-trigger, .voice-button, .middle-button {
+            width: 38px;
+            height: 38px;
+            background-color: var(--send-button-bg);
+            color: var(--send-button-text);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .send-button:hover, .attachment-button:hover, .emoji-button:hover, .menu-trigger:hover, .middle-button:hover {
+            background-color: #333333;
+        }
+        .send-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .send-button img {
+            width: 24px;
+            height: 24px;
+        }
+        .toast-notification {
+            position: fixed;
+            top: calc(15px + var(--spacing-md));
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 110;
+            white-space: nowrap;
+        }
+        .toast-notification.show {
+            opacity: 1;
+        }
+        .emoji-bar-container {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+            z-index: 95;
+            padding: 10px;
+            transition: transform 0.3s ease-in-out;
+            border-top-left-radius: var(--border-radius-lg);
+            border-top-right-radius: var(--border-radius-lg);
+        }
+        .emoji-bar-container.open {
+            transform: translateX(-50%) translateY(0);
+        }
+        .emoji-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .emoji-bar-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .emoji-sections {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 5px;
+        }
+        .emoji-sections::-webkit-scrollbar {
+            height: 4px;
+        }
+        .emoji-sections::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 2px;
+        }
+        .emoji-section-tab {
+            font-size: 12px;
+            padding: 4px 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-radius: var(--border-radius-sm);
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .emoji-section-tab:hover {
+            background-color: var(--input-bg);
+        }
+        .emoji-section-tab.active {
+            font-weight: bold;
+            color: var(--header-bg);
+        }
+        .emoji-grid-container {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            gap: 8px;
+        }
+        .emoji-grid button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .emoji-grid button:hover {
+            transform: scale(1.1);
+        }
+        .attachment-preview {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background-color: var(--input-bg);
+            padding: 6px 10px;
+            border-radius: 18px;
+            margin-bottom: 4px;
+            border: 1px solid var(--input-border);
+        }
+        .attachment-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .attachment-info img {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+        .attachment-filename {
+            font-size: 12px;
+            color: var(--text-color);
+            word-break: break-all;
+        }
+        .remove-attachment-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .menu-popup {
+            position: absolute;
+            top: 45px;
+            right: 0;
+            background-color: var(--primary-bg);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            padding: 8px;
+            z-index: 105;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(-8px);
+            visibility: hidden;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .menu-popup.show {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+        .menu-popup a, .menu-popup button {
+            background: none;
+            border: none;
+            text-align: left;
+            padding: 8px 12px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .menu-popup a:hover, .menu-popup button:hover {
+            background-color: var(--input-bg);
+            border-radius: var(--border-radius-sm);
+        }
+        .ai-button {
+            display: none !important;
+        }
+        .ai-button-container {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            padding-bottom: 5px;
+        }
+        .loading-animation {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+        .loading-animation .new-loader {
+            width: 20px;
+            height: 20px;
+            animation: new-spin 1s linear infinite;
+        }
+        .loading-animation .new-loader img {
+            width: 100%;
+            height: 100%;
+        }
+        @keyframes new-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .reply-editing-display {
+            width: 100%;
+            background-color: #f0f0f0;
+            border-left: 4px solid var(--reply-border-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #444;
+            transition: all 0.3s ease;
+            transform: translateY(10px);
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+        }
+        .reply-editing-display.show {
+            transform: translateY(0);
+            opacity: 1;
+            height: auto;
+            padding: 8px 12px;
+        }
+        .reply-editing-text {
+            flex-grow: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .reply-editing-close {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 101;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+        }
+        .modal-content h2 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            color: #333;
+        }
+        .model-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .model-buttons button {
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .model-buttons button:hover {
+            background-color: #e0e0e0;
+        }
+        .model-buttons button.active {
+            background-color: #000;
+            color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .chat-name {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+        .message-content blockquote {
+            margin: 0;
+            padding-left: 1em;
+            border-left: 4px solid var(--reply-border-color);
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        .voice-button {
+            display: inline-flex;
+            width: 24px;
+            height: 24px;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: #606060;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+        .voice-button:hover {
+            color: #000;
+        }
+        .ai-disclaimer {
+            display: none !important;
+        }
+        .input-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .ai-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+        .ai-options button {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 18px;
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .ai-options button:hover {
+            background-color: #e0e0e0;
+        }
+        .dynamic-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #e3f2fd, #fce4ec);
+            z-index: -1;
+            opacity: 0.5;
+            animation: move-bg 10s infinite alternate;
+        }
+        @keyframes move-bg {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        @media (max-width: 768px) {
+            html, body { font-size: 13px; }
+            .header-menu { top: 10px; right: 10px; }
+            .chat-container {
+                padding-top: calc(var(--spacing-sm) + 10px);
+                padding-bottom: calc(var(--spacing-md) + 50px + 60px);
+                padding-left: var(--spacing-sm);
+                padding-right: var(--spacing-sm);
+            }
+            .message-bubble { padding: 8px 10px; font-size: 13px; }
+            .input-area { padding: var(--spacing-sm); }
+            .chat-input { font-size: 13px; padding: 8px; min-height: 32px; }
+            .send-button, .attachment-button, .emoji-button, .menu-trigger, .middle-button { width: 36px; height: 36px; font-size: 16px; }
+            .toast-notification { top: calc(55px + var(--spacing-sm)); font-size: 11px; }
+        }
+        .dynamic-white-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #f8f8f8, #ffffff);
+            z-index: -1;
+            animation: move-white-bg 10s infinite alternate;
+        }
+        @keyframes move-white-bg {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .input-controls {
+            position: relative;
+        }
+        .ai-message-options {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .ai-message-options button {
+            background: none;
+            border: none;
+            color: #606060;
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.2s;
+        }
+        .ai-message-options button:hover {
+            color: #000;
+        }
+        .dots-menu {
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .dots-menu .fa-ellipsis-h {
+            font-size: 18px;
+            color: #606060;
+        }
+        .dots-menu-content {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background-color: #fff;
+            min-width: 150px;
+            box-shadow: 0px -2px 16px 0px rgba(0,0,0,0.2);
+            z-index: 100;
+            border-radius: 8px;
+            overflow: hidden;
+            padding: 5px 0;
+            margin-bottom: 5px;
+        }
+        .dots-menu-content a {
+            color: black;
+            padding: 10px 15px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        .dots-menu-content a:hover {
+            background-color: #f1f1f1;
+        }
+        .ai-message-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-bottom: 10px;
+        }
+        .ai-message-options-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ai-message-options-group .icon-btn {
+            background: none;
+            border: none;
+            color: #606060;
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.2s;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        .ai-message-options-group .icon-btn.liked, .ai-message-options-group .icon-btn.disliked {
+            color: #000;
+            background-color: #e0e0e0;
+        }
+        .ai-message-options-group .icon-btn:hover {
+            color: #000;
+        }
+        .ai-message .message-content {
+            margin-bottom: 0 !important;
+        }
+        .voice-loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .voice-button.playing .fa-volume-up {
+            display: none;
+        }
+        .voice-button.playing .voice-loader {
+            display: block;
+        }
+        .voice-button.playing {
+            color: #3498db;
+        }
+        .ai-message {
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        .ai-message-wrapper {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .ai-image {
+            max-width: 100%;
+            height: auto;
+            cursor: pointer;
+            max-width: 150px;
+            border-radius: var(--border-radius-sm);
+        }
+        .voice-button.hide {
+            display: none;
+        }
+        #image-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+        }
+        #image-modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .close-modal:hover,
+        .close-modal:focus {
+            color: #bbb;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .loader-container {
+            display: flex;
+            justify-content: flex-start;
+            width: 100%;
+            padding: 20px;
+            display: none;
+        }
+        .loader {
+            width: 50px;
+            height: 50px;
+            animation: new-spin 1s linear infinite;
+        }
+        .loader img {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .middle-button-container {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: none;
+        }
+        .middle-button {
+            background-color: #000;
+            color: #fff;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            font-size: 22px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .middle-button:active {
+            transform: scale(0.95);
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .middle-button img {
+            width: 24px;
+            height: 24px;
+        }
+
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, black, white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            transition: opacity 1s ease-out;
+        }
+        .loading-icon {
+            width: 150px;
+            height: 150px;
+            animation: rotate-and-shrink 2s ease-in-out forwards;
+        }
+        .loading-icon img {
+            width: 100%;
+            height: 100%;
+        }
+        .loading-text {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+            margin-top: 20px;
+        }
+        .loading-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @keyframes rotate-and-shrink {
+            0% {
+                transform: rotate(0deg) scale(1.5);
+                opacity: 1;
+            }
+            50% {
+                transform: rotate(360deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: rotate(360deg) scale(0.8);
+                opacity: 0;
+            }
+        }
+        .sidebar {
+            display: none;
+        }
+        
+        /* New styles for pop-up menu */
+        .menu-modal {
+            display: none;
+            position: fixed;
+            z-index: 200;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            transition: opacity 0.3s ease;
+        }
+        .menu-modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            width: 90%;
+            max-width: 250px; 
+            max-height: 100vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: absolute;
+            top: 0;
+            left: -250px;
+            transition: left 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .menu-modal.show {
+            display: block;
+            opacity: 1;
+        }
+        .menu-modal.show .menu-modal-content {
+            left: 0;
+        }
+        .menu-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .menu-modal-close:hover {
+            color: #000;
+        }
+        .menu-content-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .menu-content-buttons button, .menu-content-buttons a {
+            font-size: 16px;
+            color: #333;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            width: 100%;
+        }
+        .menu-content-buttons button:hover, .menu-content-buttons a:hover {
+            background-color: #f0f0f0;
+        }
+        .menu-modal-content h3 {
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+        .api-modal-content h3 {
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+        .api-link-box {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+            width: 100%;
+            word-break: break-all;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .api-link-box span {
+            font-size: 12px;
+            color: #555;
+            flex-grow: 1;
+            padding-right: 10px;
+        }
+        .api-copy-btn {
+            background: none;
+            border: none;
+            color: #000;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .api-loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+        .api-loader img {
+            width: 30px;
+            height: 30px;
+            animation: new-spin 1s linear infinite;
+        }
+        .menu-content-chats {
+            margin-top: 15px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        .menu-content-chats h4 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .chat-item:hover {
+            background-color: #f0f0f0;
+        }
+        .chat-item-icon {
+            font-size: 16px;
+            color: #555;
+        }
+        .chat-item-text {
+            flex-grow: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px;
+        }
+        .chat-item-date {
+            font-size: 10px;
+            color: #aaa;
+            white-space: nowrap;
+        }
+        .api-modal {
+            display: none;
+            position: fixed;
+            z-index: 201;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .api-modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .api-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .api-modal-close:hover {
+            color: #000;
+        }
+        /* New search bar styles */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: #f0f2f5;
+            border-radius: 20px;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        .search-bar input {
+            flex-grow: 1;
+            border: none;
+            background: none;
+            outline: none;
+            font-size: 14px;
+            color: #000;
+            padding-left: 8px;
+        }
+        .search-bar .fa-search {
+            color: #606060;
+        }
+
+        .user-message-options-bar {
+            position: absolute;
+            top: -35px;
+            right: 0;
+            display: flex;
+            gap: 5px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 3px 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .message-bubble:hover .user-message-options-bar {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .user-message-options-bar button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+        .user-message-options-bar button:hover {
+            color: #000;
+        }
+        
+        /* New Settings Section in Sidebar */
+        .settings-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+            color: #333;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+            background: none;
+            border: none;
+            text-align: left;
+            width: 100%;
+            margin-top: auto; 
+            border-top: 1px solid #e0e0e0;
+        }
+        .settings-button:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Settings Pop-up Menu (API Modal with new content) */
+        .settings-modal-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .settings-modal-content button {
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .settings-modal-content button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .image-loader {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #606060;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        .image-loader img {
+            width: 20px;
+            height: 20px;
+            animation: new-spin 1s linear infinite;
+        }
+
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/12.3.2/markdown-it.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loading-icon">
+            <img src="icon.png" alt="Loading Icon">
+        </div>
+    </div>
+    
+    <div id="menu-modal" class="menu-modal" onclick="closeNav(event)">
+        <div class="menu-modal-content" onclick="event.stopPropagation()">
+            <span class="menu-modal-close" onclick="closeNav()">&times;</span>
+            <h3>Menu</h3>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="chat-search-input" placeholder="Search chats...">
+            </div>
+            <div class="menu-content-buttons">
+                <a href="#" onclick="newChat()"><i class="fas fa-plus-square"></i> New Chat</a>
+            </div>
+            <div class="menu-content-chats" id="menu-content-chats">
+                <h4>Recent Chats</h4>
+            </div>
+            <button class="settings-button" onclick="openSettingsModal()"><i class="fas fa-cog"></i> Settings</button>
+        </div>
+    </div>
+    
+    <div id="api-modal" class="api-modal">
+        <div class="api-modal-content">
+            <span class="api-modal-close" onclick="closeApiModal()">&times;</span>
+            <h3>API Access</h3>
+            <div id="api-options-container" class="settings-modal-content">
+                <button onclick="openApiLink('ai')">Get AI API</button>
+                <button onclick="openApiLink('image')">Get Image API</button>
+            </div>
+            <div id="api-loader" class="api-loader" style="display: none;">
+                <img src="Loader.png" alt="Loader">
+            </div>
+            <div class="api-link-box" id="api-link-box" style="display: none;">
+                <span id="api-link-text"></span>
+                <button class="api-copy-btn" onclick="copyApiLink()"><i class="fas fa-copy"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="api-modal">
+        <div class="api-modal-content">
+            <span class="api-modal-close" onclick="closeSettingsModal()">&times;</span>
+            <h3>Settings</h3>
+            <div class="settings-modal-content">
+                <button onclick="clearAllData()">Clear all chats history</button>
+                <button onclick="openApiModal()">Get AI & Image API</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <div class="header">
+            <button class="menu-btn-left" onclick="toggleNav()"><i class="fas fa-bars" id="menu-icon"></i></button>
+            <div class="header-content">
+                <div class="header-title">Plass</div>
+                <button class="header-model-btn" id="model-choose-btn">
+                    <span id="model-name-text">Plass</span> <i class="fas fa-caret-down"></i>
+                </button>
+            </div>
+            <div class="header-menu">
+                <a href="#" onclick="newChat()" title="New Chat"><i class="fas fa-pen-to-square"></i></a>
+            </div>
+        </div>
+        
+        <div class="middle-button-container">
+            <div class="middle-button" id="main-icon-button">
+                <img src="icon.png" alt="Main Icon">
+            </div>
+        </div>
+
+        <div id="toast-container" class="toast-notification"></div>
+        <div class="chat-container">
+            <div class="no-messages-message" id="no-messages-message">
+                <div class="main-icon-container">
+                    <img src="icon.png" alt="Main Icon Transparent">
+                </div>
+                <div class="welcome-text">Tell me your problems</div>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="loader-container" id="loader-container">
+                <div class="loader">
+                    <img src="Loader.png" alt="Loader">
+                </div>
+            </div>
+        </div>
+        <div class="input-area" id="input-area">
+            <div class="ai-options">
+                <button id="letter-btn">@Letter</button>
+                <button id="code-btn">@Code</button>
+                <button id="story-btn">@Story</button>
+                <button id="help-btn">@Help</button>
+            </div>
+            <div class="attachment-preview hidden" id="attachment-preview">
+                <div class="attachment-info">
+                    <img id="attachment-image" src="" alt="Selected image">
+                    <span id="attachment-filename"></span>
+                </div>
+                <button id="remove-attachment-btn" class="remove-attachment-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="input-controls">
+                <div class="dynamic-white-bg"></div>
+                <button class="emoji-button" id="emoji-button" title="Add Emoji">
+                    <i class="fas fa-smile"></i>
+                </button>
+                <input type="file" id="image-input" accept="image/*" class="hidden">
+                <textarea id="chat-input" class="chat-input" placeholder="Type a message..." rows="1"></textarea>
+                <button class="send-button" id="send-button" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <div class="emoji-bar-container" id="emoji-bar-container">
+            <div class="emoji-bar-header">
+                <h4>Emojis</h4>
+                <button class="close-btn" id="close-emoji-bar-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="emoji-sections">
+                <button class="emoji-section-tab active" data-target="smiley"><i class="fas fa-smile"></i> Smiley & People</button>
+                <button class="emoji-section-tab" data-target="animals"><i class="fas fa-paw"></i> Animals & Nature</button>
+                <button class="emoji-section-tab" data-target="food"><i class="fas fa-pizza-slice"></i> Food & Drink</button>
+                <button class="emoji-section-tab" data-target="activities"><i class="fas fa-volleyball-ball"></i> Activities</button>
+                <button class="emoji-section-tab" data-target="travel"><i class="fas fa-car"></i> Travel & Places</button>
+                <button class="emoji-section-tab" data-target="objects"><i class="fas fa-lightbulb"></i> Objects</button>
+                <button class="emoji-section-tab" data-target="symbols"><i class="fas fa-heart"></i> Symbols</button>
+                <button class="emoji-section-tab" data-target="flags"><i class="fas fa-flag"></i> Flags</button>
+            </div>
+            <div class="emoji-grid-container" id="emoji-grid-container">
+                <div class="emoji-grid" id="smiley-emojis"></div>
+                <div class="emoji-grid hidden" id="animals-emojis"></div>
+                <div class="emoji-grid hidden" id="food-emojis"></div>
+                <div class="emoji-grid hidden" id="activities-emojis"></div>
+                <div class="emoji-grid hidden" id="travel-emojis"></div>
+                <div class="emoji-grid hidden" id="objects-emojis"></div>
+                <div class="emoji-grid hidden" id="symbols-emojis"></div>
+                <div class="emoji-grid hidden" id="flags-emojis"></div>
+            </div>
+        </div>
+
+        <div id="image-modal" class="modal">
+            <span class="close-modal" id="close-image-modal">&times;</span>
+            <img class="modal-content" id="image-modal-content">
+        </div>
+        
+        <div id="model-modal" class="modal">
+            <div class="modal-content">
+                <h2>Choose a Model</h2>
+                <div class="model-buttons">
+                    <button id="plass-btn" class="model-type-btn active">Plass</button>
+                    <button id="imagine-btn" class="model-type-btn">Imagine</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="user-message-menu" class="user-message-options" style="display: none;">
+            <button onclick="copyMessageFromMenu()"><i class="fas fa-copy"></i> Copy</button>
+        </div>
+    </div>
+    <script>
+        const chatMessagesDiv = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const noMessagesMessage = document.getElementById('no-messages-message');
+        const toastContainer = document.getElementById('toast-container');
+        const imageInput = document.getElementById('image-input');
+        const attachmentPreview = document.getElementById('attachment-preview');
+        const attachmentImage = document.getElementById('attachment-image');
+        const attachmentFilename = document.getElementById('attachment-filename');
+        const removeAttachmentBtn = document.getElementById('remove-attachment-btn');
+        const emojiButton = document.getElementById('emoji-button');
+        const emojiBarContainer = document.getElementById('emoji-bar-container');
+        const closeEmojiBarBtn = document.getElementById('close-emoji-bar-btn');
+        const emojiSectionTabs = document.querySelectorAll('.emoji-section-tab');
+        const emojiGrids = document.querySelectorAll('.emoji-grid');
+        const inputArea = document.getElementById('input-area');
+        const chatContainer = document.querySelector('.chat-container');
+        const letterBtn = document.getElementById('letter-btn');
+        const codeBtn = document.getElementById('code-btn');
+        const storyBtn = document.getElementById('story-btn');
+        const helpBtn = document.getElementById('help-btn');
+        const loaderContainer = document.getElementById('loader-container');
+        const imageModal = document.getElementById('image-modal');
+        const imageModalContent = document.getElementById('image-modal-content');
+        const closeImageModalBtn = document.getElementById('close-image-modal');
+        const modelChooseBtn = document.getElementById('model-choose-btn');
+        const modelModal = document.getElementById('model-modal');
+        const plassBtn = document.getElementById('plass-btn');
+        const imagineBtn = document.getElementById('imagine-btn');
+        const loadingScreen = document.getElementById('loading-screen');
+        const userMessageMenu = document.getElementById('user-message-menu');
+        const mainIconButton = document.getElementById('main-icon-button');
+        const menuIcon = document.getElementById('menu-icon');
+        const menuModal = document.getElementById('menu-modal');
+        const apiModal = document.getElementById('api-modal');
+        const settingsModal = document.getElementById('settings-modal');
+        const apiLoader = document.getElementById('api-loader');
+        const apiLinkBox = document.getElementById('api-link-box');
+        const apiLinkText = document.getElementById('api-link-text');
+        const recentChatsList = document.getElementById('menu-content-chats');
+        const chatSearchInput = document.getElementById('chat-search-input');
+        const apiOptionsContainer = document.getElementById('api-options-container');
+
+        
+        let stopGenerating = false;
+        let speechSynth = null;
+        let selectedModel = 'Plass';
+        let chatHistory = [];
+        let allChats = {};
+        let currentChatId = null;
+        let isEditing = false;
+        let editingMessageId = null;
+
+        const AI_API_BASE_URL = "https://mkllm.hideme.eu.org/";
+        const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/";
+        const SYSTEM_PROMPT = "You are a helpful AI assistant. You are capable of generating code snippets in various programming languages upon request. My creator is HTML Boy. Respond with code when asked. Provide detailed and comprehensive responses to all queries.";
+        const IMAGINE_PROMPT = "You are a creative and imaginative AI assistant. You are a master storyteller and poet. Your responses should be highly creative and engaging.";
+
+        const md = window.markdownit({
+            highlight: function (str, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        const codeHTML = hljs.highlight(str, { language: lang, ignoreIllegals: true }).value;
+                        return `<div class="code-container"><div class="code-header"><span class="code-name">${lang}</span><button class="copy-button" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button></div><pre><code class="language-${lang}">${codeHTML}</code></pre></div>`;
+                    } catch (__) {}
+                }
+                const rawCode = md.utils.escapeHtml(str);
+                return `<pre><code class="language-${lang}">${rawCode}</code></pre>`;
+            }
+        });
+        
+        let selectedFile = null;
+        
+        function showToast(message) {
+            toastContainer.textContent = message;
+            toastContainer.classList.add('show');
+            setTimeout(() => { toastContainer.classList.remove('show'); }, 3000);
+        }
+
+        function autoResizeTextarea() {
+            chatInput.style.height = 'auto';
+            chatInput.style.height = chatInput.scrollHeight + 'px';
+        }
+
+        window.copyCode = function(button) {
+            const codeBlock = button.parentElement.nextElementSibling.querySelector('code');
+            navigator.clipboard.writeText(codeBlock.textContent)
+                .then(() => showToast('Code copied!'))
+                .catch(err => showToast('Failed to copy code.'));
+        }
+        
+        const emojiData = {
+            'smiley': ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "😘", "😗", "😙", "😚", "😋", "😛", "😜", "🤪", "😝", "🤑", "🤗", "🤭", "🤫", "🤔", "🤐", "🤨", "😐", "😑", "😶", "😏", "😒", "🙄", "😬", "😮", "🤥", "😌", "😔", "😪", "🤤", "😴", "😷", "🤒", "🤕", "🤢", "🤧", "😵", "🤯", "🤠", "🥳", "😎", "🤓", "🧐", "😕", "😟", "🙁", "😮", "😲", "😯", "😳", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "😩", "😫", "🥱", "😈", "👿", "👹", "👺", "💀", "👻", "👽", "🤖", "💩", "🥳", "🤠", "🥸", "🤡", "🤥", "🤫", "🤭", "🧐", "🤓", "😎", "🤩", "🥰", "😇", "😉", "🙂", "🙃", "😊", "😋", "😌", "😍", "😘", "😗", "😚", "😙", "😝", "😛", "😜", "🤪", "🤨", "🧐", "🤔", "🙄", "😏", "😒", "😤", "😠", "😡", "🤬", "🥺", "😭", "😢", "😥", "😰", "😨", "😱", "😳", "🥵", "🥶", "🤯", "😮", "😯", "😵", "🤤", "😴", "💤", "💫", "💭", "💬", "👁️", "🫦", "🗣️", "🫂", "👤", "👥", "👂", "👃", "🦶", "🦵", "💪", "👊", "✊", "🖐️", "✋", "🤚", "👋", "🖖", "👌", "🤌", "🤏", "✌️", "🤞", "🤟", "🤘", "🤙", "👈", "👉", "👆", "👇", "☝️", "👍", "👎", "👏", "🙌", "👐", "🤲", "🙏", "🤝", "💅", "🤳", "💅", "🤳", "💆", "💇", "🚶", "🧍", "🏃", "🧎", "🕺", "💃", "🕴️", "👯", "🧖", "🧗", "🤸", "🧘", "🛌", "🛀", "🧖‍♀️", "👨‍👩‍👦", "👨‍👩‍👧", "👨‍👩‍👧‍👦", "👨‍👩‍👦‍👦", "👨‍👩‍👧‍👧", "👨‍👨‍👦", "👨‍👨‍👧", "👨‍👨‍👧‍👦", "👨‍👨‍👦‍👦", "👨‍👨‍👧‍👧", "👩‍👩‍👦", "👩‍👩‍👧", "👩‍👩‍👧‍👦", "👩‍👩‍👦‍👦", "👩‍👩‍👧‍👧", "👩‍👦", "👩‍👧", "👩‍👧‍👦", "👩‍👦‍👦", "👩‍👧‍👧", "👨‍👦", "👨‍👧", "👨‍👧‍👦", "👨‍👦‍👦", "👨‍👧‍👧"],
+            'animals': ["🙈", "🙉", "🙊", "🐵", "🐒", "🦍", "🦧", "🐶", "🐕", "🦮", "🐩", "🐺", "🦊", "🦝", "🐱", "🐈", "🦁", "🐯", "🐅", "🐆", "🐴", "🐎", "🦄", "🦓", "🦌", "🐮", "🐂", "🐃", "🐄", "🐷", "🐖", "🐗", "🐽", "🐏", "🐑", "🐐", "🐪", "🐫", "🦙", "🦒", "🐘", "🦣", "🦏", "🦛", "🐭", "🐁", "🐀", "🐹", "🐰", "🐇", "🐿️", "🦫", "🦔", "🦇", "🐻", "🐨", "🐼", "🐻‍❄️", "🦉", "🦅", "🦆", "🦢", "🕊️", "🐓", "🐔", "🐣", "🐥", "🐤", "🐦", "🐧", "🦃", "🦜", "🦚", "🦅", "🦉", "🕊️", "🐛", "🦋", "🐌", "🐞", "🐜", "🦗", "🕷️", "🕸️", "🦂", "🦟", "🦠", "🐢", "🐍", "🦎", "🦖", "🦕", "🐙", "🦑", "🦐", "🦞", "🦀", "🐡", "🐠", "🐟", "🐬", "🐳", "🐋", "🦈", "🐊", "🐅", "🐆", "🦓", "🦓", "🦍", "🦧", "🦁", "🐯", "🐺", "🐻", "🐻‍❄️", "🐨", "🐼", "🦊", "🦝", "🐱", "🐈", "🐶", "🐕", "🐩", "🐎", "🦄", "🐴", "🦌", "🐄", "🐮", "🐷", "🐖", "🐗", "🐽", "🐏", "🐑", "🐐", "🐪", "🐫", "🦒", "🐘", "🦣", "🦏", "🦛", "🐭", "🐁", "🐀", "🐹", "🐰", "🐇", "🐿️", "🦫", "🦔", "🦇", "🦉", "🦅", "🦆", "🦢", "🕊️", "🐓", "🐔", "🐣", "🐥", "🐤", "🐦", "🐧", "🦃", "🦜", "🦚", "🦅", "🦉", "🕊️", "🐛", "🦋", "🐌", "🐞", "🐜", "🦗", "🕷️", "🕸️", "🦂", "🦟", "🦠", "🐢", "🐍", "🦎", "🦖", "🦕", "🐙", "🦑", "🦐", "🦞", "🦀", "🐡", "🐠", "🐟", "🐬", "🐳", "🐋", "🦈", "🐊", "🐅", "🐆", "🦓"],
+            'food': ["🍏", "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🍈", "🍒", "🍑", "🥭", "🍍", "🥥", "🥝", "🍅", "🍆", "🥑", "🥦", "🥬", "🥒", "🌶️", "🌽", "🥕", "🫑", "🥔", "🍠", "🥐", "🥖", "🥨", "🥯", "🧇", "🥞", "🍳", "🥓", "🥩", "🍗", "🍖", "🍔", "🍟", "🍕", "🌭", "🥪", "🌮", "🌯", "🥙", "🫔", "🧆", "🍜", "🍝", "🍛", "🍣", "🍱", "🥟", "🍤", "🍣", "🍚", "🍜", "🍲", "🥘", "🍢", "🍘", "🍙", "🍚", "🍡", "🍧", "🍨", "🍦", "🥧", "🍰", "🍮", "🧁", "🎂", "🍩", "🍪", "🍫", "🍬", "🍭", "🍯", "🥤", "🧋", "☕", "🍵", "🫖", "🥛", "🍶", "🍺", "🍻", "🥂", "🍷", "🥃", "🍸", "🍹", "🍾", "🧊", "🥄", "🍴", "🥢", "🍽️"],
+            'activities': ["🎃", "🎄", "🎆", "🎇", "✨", "🎈", "🎉", "🎊", "🧧", "🎀", "🎁", "🎗️", "🎟️", "🎫", "🎖️", "🏆", "🏅", "🥇", "🥈", "🥉", "⚽", "⚾", "🥎", "🏀", "🏐", "🏈", "🏉", "🎾", "🥏", "🎳", "🏏", "🏑", "🏒", "🏓", "🏸", "🎯", "⛳", "🏌️", "⛸️", "🎣", "🤿", "🎽", "🎿", "🏂", "⛷️", "🏋️", "🤼", "🤸", "🤺", "🏇", "🥋", "🥊", "🏹", "🤾", "🧘", "🥁", "🎸", "🎤", "🎧", "🎷", "🎺", "🎹", "🎻", "🎬", "🎨", "🎭", "🎮", "🕹️", "🎰", "🎲", "🧩"],
+            'travel': ["🌍", "🌎", "🌏", "🗺️", "🧭", "🏔️", "⛰️", "🌋", "🗻", "🏕️", "🏖️", "🏜️", "🏝️", "🏞️", "🛣️", "🛤️", "🏙️", "🌆", "🌇", "🌉", "🏛️", "🏰", "🏯", "🗼", "🗽", "⛪", "🕌", "🛕", "⛩️", "🕋", "⛲", "⛺", "🏠", "🏡", "🏘️", "🏚️", "🏢", "🏣", "🏤", "🏥", "🏦", "🏨", "🏩", "🏪", "🏫", "🏭", "🚦", "🚥", "🚧", "🚀", "🛸", "🚁", "🛩️", "✈️", "🛫", "🛬", "🚡", "🚠", "🚟", "🚂", "🚆", "🚄", "🚅", "🚇", "🚈", "🚉", "🚃", "🚋", "🚌", "🚍", "🚎", "🚐", "🚑", "🚒", "🚓", "🚔", "🚕", "🚖", "🚗", "🚘", "🚙", "🚚", "🚛", "🚜", "🚲", "🛴", "🛵", "🏍️", "🚨"],
+            'objects': ["⌚", "📱", "📲", "💻", "⌨️", "🖥️", "🖨️", "🖱️", "💾", "💿", "📀", "💽", "📼", "📷", "📸", "📹", "🎥", "🎬", "📽️", "🎞️", "📞", "☎️", "📟", "📠", "🔋", "🔌", "💡", "🔦", "🕯️", "🧯", "💰", "💳", "💎", "⚖️", "💊", "💉", "🩸", "🧬", "🧪", "🌡️", "🚽", "🚰", "🚿", "🛁", "🧼", "🧽", "🧴", "🗝️", "🔑", "🚪", "🛋️", "🛏️", "🛌", "🖼️", "🪞", "🪑", "🚽", "🚿", "🛀", "🛁", "🧼", "🪣", "🧴", "🛎️", "🎁", "🎈", "🎊", "🎉", "🎀", "📦", "🛍️", "🔖", "📜", "📈", "📉", "📊", "📋", "📅", "📆", "🗓️", "📌", "📍", "📎", "🖇️", "📏", "📐", "✂️", "📇", "📧", "📩", "📮", "📦", "📫", "📬", "💌", "📥", "📤", "📩", "✉️", "📨", "📧", "📩", "📥", "📤", "🗑️", "🗄️", "📁", "📂", "📄", "📃", "📝", "✒️", "🖊️", "🖌️", "🖍️"],
+            'symbols': ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❤️‍🔥", "❤️‍🩹", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "🫶", "🫀", "🩷", "🩵", "🩶", "❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❤️‍🔥", "❤️‍🩹", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "🫶", "🫀", "🩷", "🩵", "🩶", "💢", "💥", "💫", "✨", "⚡", "🔥", "💥", "💯", "🕳️", "💣", "💬", "🗯️", "💭", "💤", "🚫", "⛔", "❌", "⭕", "🛑", "🔔", "🔕", "📣", "📢", "💬", "💭", "🗣️", "🪧", "⚠️", "🚸", "🚧", "🚦", "🚥", "🚨", "🛟", "⛑️", "🛡️", "🔑", "🗝️", "🪤", "🗝️", "🔑", "🪄", "🔮", "🧿", "✨", "🔔", "🔕", "📣", "📢", "💬", "💭", "🗣️", "🪧", "⚠️", "🚸", "🚧", "🚦", "🚥", "🚨", "🛟", "⛑️", "🛡️"],
+            'flags': ["🇦🇫", "🇦🇱", "🇩🇿", "🇦🇸", "🇦🇩", "🇦🇴", "🇦🇮", "🇦🇶", "🇦🇬", "🇦🇷", "🇦🇲", "🇦🇼", "🇦🇺", "🇦🇹", "🇦🇿", "🇧🇸", "🇧🇭", "🇧🇩", "🇧🇧", "🇧🇾", "🇧🇪", "🇧🇿", "🇧🇯", "🇧🇲", "🇧🇹", "🇧🇴", "🇧🇦", "🇧🇼", "🇧🇷", "🇮🇴", "🇻🇬", "🇧🇳", "🇧🇬", "🇧🇫", "🇧🇮", "🇰🇭", "🇨🇲", "🇨🇦", "🇨🇻", "🇧🇶", "🇰🇾", "🇨🇫", "🇹🇩", "🇨🇱", "🇨🇳", "🇨🇽", "🇨🇨", "🇨🇴", "🇰🇲", "🇨🇬", "🇨🇩", "🇨🇰", "🇨🇷", "🇨🇮", "🇭🇷", "🇨🇺", "🇨🇼", "🇨🇾", "🇨🇿", "🇩🇰", "🇩🇯", "🇩🇲", "🇩🇴", "🇪🇨", "🇪🇬", "🇸🇻", "🇬🇶", "🇪🇷", "🇪🇪", "🇪🇹", "🇫🇰", "🇫🇴", "🇫🇯", "🇫🇮", "🇫🇷", "🇬🇫", "🇵🇫", "🇹🇫", "🇬🇦", "🇬🇲", "🇬🇪", "🇩🇪", "🇬🇭", "🇬🇮", "🇬🇷", "🇬🇱", "🇬🇩", "🇬🇵", "🇬🇺", "🇬🇹", "🇬🇬", "🇬🇳", "🇬🇼", "🇬🇾", "🇭🇹", "🇭🇳", "🇭🇰", "🇭🇺", "🇮🇸", "🇮🇳", "🇮🇩", "🇮🇷", "🇮🇶", "🇮🇪", "🇮🇲", "🇮🇱", "🇮🇹", "🇯🇲", "🇯🇵", "🇯🇪", "🇯🇴", "🇰🇿", "🇰🇪", "🇰🇮", "🇽🇰", "🇰🇼", "🇰🇬", "🇱🇦", "🇱🇻", "🇱🇧", "🇱🇸", "🇱🇷", "🇱🇾", "🇱🇮", "🇱🇹", "🇱🇺", "🇲🇴", "🇲🇬", "🇲🇼", "🇲🇾", "🇲🇻", "🇲🇱", "🇲🇹", "🇲🇭", "🇲🇶", "🇲🇷", "🇲🇺", "🇾🇹", "🇲🇽", "🇫🇲", "🇲🇩", "🇲🇨", "🇲🇳", "🇲🇪", "🇲🇸", "🇲🇦", "🇲🇿", "🇲🇲", "🇳🇦", "🇳🇷", "🇳🇵", "🇳🇱", "🇳🇨", "🇳🇿", "🇳🇮", "🇳🇪", "🇳🇬", "🇳🇺", "🇳🇫", "🇰🇵", "🇲🇰", "🇲🇵", "🇳🇴", "🇴🇲", "🇵🇰", "🇵🇼", "🇵🇸", "🇵🇦", "🇵🇬", "🇵🇾", "🇵🇪", "🇵🇭", "🇵🇳", "🇵🇱", "🇵🇹", "🇵🇷", "🇶🇦", "🇷🇪", "🇷🇴", "🇷🇺", "🇷🇼", "🇼🇸", "🇸🇲", "🇸🇦", "🇸🇳", "🇷🇸", "🇸🇨", "🇸🇱", "🇸🇬", "🇸🇽", "🇸🇰", "🇸🇮", "🇸🇧", "🇸🇴", "🇿🇦", "🇬🇸", "🇸🇸", "🇪🇸", "🇸🇷", "🇸🇿", "🇸🇪", "🇨🇭", "🇸🇾", "🇹🇼", "🇹🇯", "🇹🇿", "🇹🇭", "🇹🇱", "🇹🇬", "🇹🇰", "🇹🇴", "🇹🇹", "🇹🇳", "🇹🇷", "🇹🇲", "🇹🇨", "🇹🇻", "🇺🇬", "🇺🇦", "🇦🇪", "🇬🇧", "🇺🇸", "🇺🇾", "🇺🇿", "🇻🇺", "🇻🇦", "🇻🇪", "🇻🇳", "🇼🇫", "🇪🇭", "🇾🇪", "🇿🇲", "🇿🇼", "🇦🇽"]
+        };
+
+        function populateEmojiBar() {
+            for (const section in emojiData) {
+                const grid = document.getElementById(`${section}-emojis`);
+                grid.innerHTML = '';
+                emojiData[section].forEach(emoji => {
+                    const button = document.createElement('button');
+                    button.textContent = emoji;
+                    button.addEventListener('click', () => {
+                        chatInput.value += emoji;
+                        autoResizeTextarea();
+                        sendButton.disabled = chatInput.value.trim() === '' && !selectedFile;
+                        chatInput.focus();
+                    });
+                    grid.appendChild(button);
+                });
+            }
+        }
+
+        function switchEmojiSection(target) {
+            emojiGrids.forEach(grid => grid.classList.add('hidden'));
+            document.getElementById(`${target}-emojis`).classList.remove('hidden');
+            emojiSectionTabs.forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`.emoji-section-tab[data-target="${target}"]`).classList.add('active');
+        }
+
+        function getLinkIcon(url) {
+            if (url.includes('t.me') || url.includes('telegram.org')) {
+                return '<i class="fab fa-telegram-plane"></i>';
+            } else if (url.includes('facebook.com')) {
+                return '<i class="fab fa-facebook"></i>';
+            } else if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                return '<i class="fab fa-youtube"></i>';
+            } else if (url.includes('twitter.com')) {
+                return '<i class="fab fa-twitter"></i>';
+            } else if (url.includes('google.com')) {
+                return '<i class="fab fa-google"></i>';
+            } else if (url.includes('github.com')) {
+                return '<i class="fab fa-github"></i>';
+            } else {
+                return '<i class="fas fa-link"></i>';
+            }
+        }
+
+        function renderMessages() {
+            chatMessagesDiv.innerHTML = '';
+            if (chatHistory.length === 0) {
+                noMessagesMessage.style.display = 'flex';
+                mainIconButton.style.display = 'none';
+            } else {
+                noMessagesMessage.style.display = 'none';
+                mainIconButton.style.display = 'none';
+            }
+            chatHistory.forEach((msg, index) => {
+                const messageBubble = document.createElement('div');
+                messageBubble.className = `message-bubble ${msg.type}-message`;
+                messageBubble.setAttribute('data-id', msg.id);
+                
+                const senderName = msg.type === 'user' ? 'You' : selectedModel;
+                
+                let formattedContent = msg.message || '';
+                
+                if (msg.type === 'ai') {
+                    formattedContent = md.render(formattedContent);
+                } else {
+                    const urlRegex = /(https?:\/\/[^\s]+)/g;
+                    formattedContent = formattedContent.replace(urlRegex, (url) => {
+                        const iconHtml = getLinkIcon(url);
+                        return `<div class="link-preview">${iconHtml} <a href="${url}" target="_blank">${url}</a></div>`;
+                    });
+                }
+                
+                const isLastAiMessage = msg.type === 'ai' && index === chatHistory.length - 1;
+                const voiceButtonHTML = isLastAiMessage ? `<button class="voice-button" onclick="speakMessage(this, '${msg.id}')"><i class="fas fa-volume-up"></i><div class="voice-loader"></div></button>` : '';
+
+                let imageHtml = '';
+                if (msg.imageURL) {
+                    imageHtml = `<img src="${msg.imageURL}" class="ai-image" style="max-width: 150px; border-radius: var(--border-radius-sm); margin-top: 6px;">`;
+                }
+                if (msg.isImageLoading) {
+                    imageHtml = `<div class="image-loader"><img src="Loader.png" alt="Loader">Loading image...</div>`;
+                }
+
+                let videoHtml = '';
+                const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+                const match = msg.message.match(youtubeRegex);
+                if (match) {
+                    const videoId = match[1];
+                    videoHtml = `<div class="link-preview"><i class="fab fa-youtube"></i><a href="https://www.youtube.com/watch?v=${videoId}" target="_blank">YouTube Video</a></div>`;
+                }
+                
+                const aiOptionsHTML = msg.type === 'ai' ? `
+                    <hr style="border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
+                    <div class="ai-message-footer">
+                        <div class="ai-message-options-group">
+                            <button class="icon-btn" onclick="copyAiMessage('${msg.id}')" title="Copy"><i class="fas fa-copy"></i></button>
+                            <button class="icon-btn ${msg.liked ? 'liked' : ''}" onclick="toggleLike(this, '${msg.id}')" title="Like"><i class="far fa-thumbs-up"></i></button>
+                            <button class="icon-btn ${msg.disliked ? 'disliked' : ''}" onclick="toggleDislike(this, '${msg.id}')" title="Dislike"><i class="far fa-thumbs-down"></i></button>
+                            <button class="icon-btn" onclick="shareMessage('${msg.id}')" title="Share"><i class="fas fa-share-alt"></i></button>
+                            <button class="icon-btn" onclick="reagain('${msg.id}')" title="Re-again"><i class="fas fa-redo-alt"></i></button>
+                        </div>
+                        <div class="dots-menu" onclick="toggleDotsMenu(this)">
+                            <i class="fas fa-ellipsis-v"></i>
+                            <div class="dots-menu-content">
+                                <a href="#" onclick="downloadMessageAsTxt('${msg.id}', event)">Download .txt</a>
+                            </div>
+                        </div>
+                    </div>
+                ` : '';
+
+                const userOptionsHTML = msg.type === 'user' ? `
+                    <div class="user-message-options-bar">
+                        <button onclick="editMessage('${msg.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button onclick="copyMessage('${msg.id}')" title="Copy"><i class="fas fa-copy"></i></button>
+                    </div>
+                ` : '';
+                
+                const userTimestampHTML = msg.type === 'user' ? `<div class="message-timestamp">${new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>` : '';
+
+                const messageContentHtml = `
+                    <div class="message-header ${msg.type}-message-header">
+                        <span>${senderName}</span>
+                        ${msg.type === 'ai' ? voiceButtonHTML : ''}
+                    </div>
+                    <div class="message-content">${formattedContent}</div>
+                    ${imageHtml}
+                    ${videoHtml}
+                    ${userTimestampHTML}
+                    ${aiOptionsHTML}
+                    ${userOptionsHTML}
+                `;
+
+                if (msg.type === 'ai') {
+                    const aiMessageWrapper = document.createElement('div');
+                    aiMessageWrapper.className = 'ai-message-wrapper';
+                    aiMessageWrapper.innerHTML = `<div class="message-bubble ai-message">${messageContentHtml}</div>`;
+                    chatMessagesDiv.appendChild(aiMessageWrapper);
+                } else {
+                    messageBubble.innerHTML = messageContentHtml;
+                    chatMessagesDiv.appendChild(messageBubble);
+                }
+            });
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        window.reagain = function(messageId) {
+            const aiMessageIndex = chatHistory.findIndex(m => m.id.toString() === messageId);
+            if (aiMessageIndex === -1 || aiMessageIndex === 0) {
+                showToast('No previous user message found.');
+                return;
+            }
+            const lastUserMessage = chatHistory[aiMessageIndex - 1];
+            if (lastUserMessage.type === 'user') {
+                chatInput.value = lastUserMessage.message;
+                chatHistory.splice(aiMessageIndex - 1, 2);
+                renderMessages();
+                sendMessage();
+            } else {
+                showToast('No user message found to repeat.');
+            }
+        };
+
+        window.editMessage = function(messageId) {
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (message) {
+                chatInput.value = message.message;
+                isEditing = true;
+                editingMessageId = messageId;
+                chatInput.focus();
+                showToast('Editing message...');
+            }
+        };
+        
+        function deleteMessageById(messageId) {
+            const index = chatHistory.findIndex(m => m.id.toString() === messageId);
+            if (index > -1) {
+                chatHistory.splice(index, 1);
+            }
+        }
+
+        window.copyMessage = function(messageId) {
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (message) {
+                navigator.clipboard.writeText(message.message)
+                    .then(() => showToast('Message copied!'))
+                    .catch(err => showToast('Failed to copy message.'));
+            }
+        };
+
+        window.speakMessage = function(button, messageId) {
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (!message || !('speechSynthesis' in window)) {
+                showToast('Speech synthesis not supported or message not found.');
+                return;
+            }
+
+            if (speechSynth && speechSynth.speaking) {
+                window.speechSynthesis.cancel();
+                button.classList.remove('playing');
+                showToast('Speech stopped.');
+                return;
+            }
+            
+            button.classList.add('playing');
+            const utterance = new SpeechSynthesisUtterance(message.message);
+            utterance.onend = () => button.classList.remove('playing');
+            utterance.onerror = () => {
+                button.classList.remove('playing');
+                showToast('Speech synthesis error.');
+            };
+
+            window.speechSynthesis.speak(utterance);
+            showToast('Speaking...');
+            speechSynth = window.speechSynthesis;
+        };
+        
+        window.toggleDotsMenu = function(element) {
+            const menu = element.querySelector('.dots-menu-content');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        };
+
+        window.downloadMessageAsTxt = function(messageId, event) {
+            event.preventDefault();
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (!message) return;
+            const blob = new Blob([message.message], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `chat_message_${messageId}.txt`;
+            link.click();
+            showToast('Downloaded message.');
+        };
+        
+        window.copyAiMessage = function(messageId) {
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (!message) return;
+            navigator.clipboard.writeText(message.message)
+                .then(() => showToast('Message copied!'))
+                .catch(err => showToast('Failed to copy message.'));
+        };
+        
+        window.toggleLike = function(button, messageId) {
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (!message) return;
+            message.liked = !message.liked;
+            if (message.liked) {
+                message.disliked = false;
+            }
+            renderMessages();
+            showToast(message.liked ? 'Liked message!' : 'Un-liked message.');
+        };
+        
+        window.toggleDislike = function(button, messageId) {
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (!message) return;
+            message.disliked = !message.disliked;
+            if (message.disliked) {
+                message.liked = false;
+            }
+            renderMessages();
+            showToast(message.disliked ? 'Disliked message!' : 'Un-disliked message.');
+        };
+        
+        window.shareMessage = function(messageId) {
+            const message = chatHistory.find(m => m.id.toString() === messageId);
+            if (!message) return;
+            
+            const shareData = {
+                title: 'Plass Chat Message',
+                text: message.message,
+            };
+
+            if (navigator.share) {
+                navigator.share(shareData)
+                    .then(() => showToast('Message shared!'))
+                    .catch((error) => console.log('Error sharing:', error));
+            } else {
+                navigator.clipboard.writeText(message.message)
+                    .then(() => showToast('Share not supported, message copied to clipboard!'))
+                    .catch(err => showToast('Failed to copy message.'));
+            }
+        };
+        
+        function saveChat() {
+            if (chatHistory.length > 0) {
+                const chatId = currentChatId || Date.now().toString();
+                allChats[chatId] = {
+                    id: chatId,
+                    history: chatHistory,
+                    title: chatHistory[0].message.substring(0, 30) + '...'
+                };
+                localStorage.setItem('allChats', JSON.stringify(allChats));
+                currentChatId = chatId;
+            }
+        }
+        
+        function loadChats() {
+            const savedChats = localStorage.getItem('allChats');
+            if (savedChats) {
+                allChats = JSON.parse(savedChats);
+            }
+            if (Object.keys(allChats).length > 0) {
+                const firstChatId = Object.keys(allChats)[0];
+                chatHistory = allChats[firstChatId].history;
+                currentChatId = firstChatId;
+            }
+            renderMessages();
+        }
+        
+        function renderChatList(query = '') {
+            const chatKeys = Object.keys(allChats);
+            const sortedChats = chatKeys.map(key => allChats[key]).sort((a, b) => b.id - a.id);
+            const chatListDiv = document.getElementById('menu-content-chats');
+            chatListDiv.innerHTML = '<h4>Recent Chats</h4>';
+            
+            const filteredChats = sortedChats.filter(chat => {
+                const chatTitle = chat.history[0].message.toLowerCase();
+                const chatMessages = chat.history.map(msg => msg.message.toLowerCase()).join(' ');
+                return chatTitle.includes(query.toLowerCase()) || chatMessages.includes(query.toLowerCase());
+            });
+
+            if (filteredChats.length === 0) {
+                chatListDiv.innerHTML += '<p style="text-align: center; color: #888;">No chats found.</p>';
+                return;
+            }
+            
+            filteredChats.forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = 'chat-item';
+                chatItem.onclick = (e) => loadChat(e, chat.id);
+                
+                const chatTitle = chat.history[0].message.length > 25 ?
+                                  chat.history[0].message.substring(0, 25) + '...' :
+                                  chat.history[0].message;
+                                  
+                const lastMessageDate = new Date(chat.history[chat.history.length - 1].timestamp).toLocaleDateString();
+
+                chatItem.innerHTML = `
+                    <i class="fas fa-comment chat-item-icon"></i>
+                    <span class="chat-item-text">${chatTitle}</span>
+                    <span class="chat-item-date">${lastMessageDate}</span>
+                `;
+                chatListDiv.appendChild(chatItem);
+            });
+        }
+        
+        window.loadChat = function(event, chatId) {
+            event.preventDefault();
+            if (allChats[chatId]) {
+                chatHistory = allChats[chatId].history;
+                currentChatId = chatId;
+                renderMessages();
+                showToast('Chat loaded!');
+                closeNav();
+            }
+        }
+
+        function newChat() {
+            saveChat();
+            chatHistory = [];
+            currentChatId = null;
+            renderMessages();
+            noMessagesMessage.style.display = 'flex';
+            showToast('New chat started.');
+            closeNav();
+        }
+        
+        function clearAllData() {
+            localStorage.clear();
+            allChats = {};
+            newChat();
+            showToast('All chat data cleared!');
+            closeSettingsModal();
+        }
+
+        function openSettingsModal() {
+            closeNav();
+            settingsModal.style.display = 'flex';
+        }
+
+        function closeSettingsModal() {
+            settingsModal.style.display = 'none';
+        }
+
+        function openApiModal() {
+            closeSettingsModal();
+            apiModal.style.display = 'flex';
+            apiLinkBox.style.display = 'none';
+            apiOptionsContainer.style.display = 'flex';
+            apiLoader.style.display = 'none';
+        }
+
+        function closeApiModal() {
+            apiModal.style.display = 'none';
+        }
+        
+        window.openApiLink = async function(type) {
+            apiOptionsContainer.style.display = 'none';
+            apiLinkBox.style.display = 'none';
+            apiLoader.style.display = 'flex';
+
+            let link;
+            if (type === 'ai') {
+                link = "https://mkllm.hideme.eu.org/api?prompt={your_prompt}";
+            } else if (type === 'image') {
+                link = "https://image.pollinations.ai/prompt/{your_prompt}";
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            apiLoader.style.display = 'none';
+            apiLinkText.textContent = link;
+            apiLinkBox.style.display = 'flex';
+            showToast('API link generated!');
+        }
+        
+        window.copyApiLink = function() {
+            navigator.clipboard.writeText(apiLinkText.textContent)
+                .then(() => showToast('API link copied!'))
+                .catch(err => showToast('Failed to copy API link.'));
+        }
+        
+        async function generateImage(prompt) {
+            const userMessage = { id: Date.now(), type: 'user', message: prompt, timestamp: Date.now() };
+            chatHistory.push(userMessage);
+            renderMessages();
+            
+            const loadingImageMessage = {
+                id: Date.now() + 1,
+                type: 'ai',
+                message: 'Loading image...',
+                isImageLoading: true
+            };
+            chatHistory.push(loadingImageMessage);
+            renderMessages();
+            
+            try {
+                const encodedPrompt = encodeURIComponent(prompt);
+                const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}`;
+                
+                // Check if the image exists and load it
+                const img = new Image();
+                img.onload = () => {
+                    loadingImageMessage.isImageLoading = false;
+                    loadingImageMessage.message = "আপনার অনুরোধ অনুযায়ী, এখানে একটি ছবি তৈরি করা হয়েছে।";
+                    loadingImageMessage.imageURL = imageUrl;
+                    renderMessages();
+                };
+                img.onerror = () => {
+                    loadingImageMessage.isImageLoading = false;
+                    loadingImageMessage.message = "দুঃখিত, ছবি তৈরি করতে সমস্যা হচ্ছে।";
+                    renderMessages();
+                };
+                img.src = imageUrl;
+            } catch (error) {
+                loadingImageMessage.isImageLoading = false;
+                loadingImageMessage.message = "দুঃখিত, ছবি তৈরি করতে সমস্যা হচ্ছে।";
+                renderMessages();
+            } finally {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        async function sendMessage() {
+            let userText = chatInput.value.trim();
+            if (!userText && !selectedFile) return;
+
+            stopGenerating = false;
+            sendButton.disabled = true;
+            sendButton.innerHTML = '<img src="stop.png" alt="Stop">';
+            sendButton.style.backgroundColor = '#ccc';
+            
+            if (isEditing) {
+                deleteMessageById(editingMessageId);
+                isEditing = false;
+                editingMessageId = null;
+            }
+            
+            const userMessage = { id: Date.now(), type: 'user', message: userText, timestamp: Date.now() };
+            chatHistory.push(userMessage);
+            
+            renderMessages();
+            chatInput.value = '';
+            selectedFile = null;
+            attachmentPreview.classList.add('hidden');
+            autoResizeTextarea();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            loaderContainer.style.display = 'flex';
+            
+            try {
+                let aiResponseText;
+
+                if (selectedModel === 'Imagine') {
+                    loaderContainer.style.display = 'none';
+                    await generateImage(userText);
+                } else {
+                    let systemPrompt = SYSTEM_PROMPT;
+                    const conversationContext = chatHistory.map(msg => `${msg.type === 'user' ? 'User' : 'AI'}: ${msg.message}`).join('\n') + `\nUser: ${userText}`;
+                    const fullPromptForAI = `${systemPrompt}\n\nConversation:\n${conversationContext}\n\nYour response:`;
+                    const encodedPrompt = encodeURIComponent(fullPromptForAI);
+                    const response = await fetch(`${AI_API_BASE_URL}${encodedPrompt}`);
+                    if (!response.ok) { throw new Error(`HTTP error! Status: ${response.status}`); }
+                    aiResponseText = await response.text();
+                    
+                    const cleanedAiResponse = aiResponseText.trim();
+                    const aiMessage = { 
+                        id: Date.now() + 1, 
+                        type: 'ai', 
+                        message: cleanedAiResponse, 
+                        timestamp: Date.now(),
+                    };
+                    chatHistory.push(aiMessage);
+                    loaderContainer.style.display = 'none';
+                }
+
+            } catch (error) {
+                console.error("Error fetching AI response:", error);
+                const errorMessage = { id: Date.now() + 1, type: 'ai', message: "Sorry, I'm having trouble connecting right now. Please try again later.", timestamp: Date.now() };
+                chatHistory.push(errorMessage);
+                showToast("AI's response received (error).");
+                loaderContainer.style.display = 'none';
+            } finally {
+                sendButton.disabled = false;
+                sendButton.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                sendButton.style.backgroundColor = '';
+                renderMessages();
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                chatInput.focus();
+                saveChat();
+            }
+        }
+        
+        chatInput.addEventListener('input', () => {
+            autoResizeTextarea();
+            sendButton.disabled = chatInput.value.trim() === '' && !selectedFile;
+        });
+
+        chatInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        sendButton.addEventListener('click', () => {
+            if (sendButton.disabled) {
+                stopGenerating = true;
+                sendButton.disabled = false;
+                sendButton.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                sendButton.style.backgroundColor = '';
+                showToast('Generation stopped.');
+            } else {
+                sendMessage();
+            }
+        });
+
+        const paperclipButton = document.createElement('button');
+        paperclipButton.className = 'attachment-button';
+        paperclipButton.innerHTML = '<i class="fas fa-paperclip"></i>';
+        paperclipButton.title = 'Attach Image';
+        paperclipButton.addEventListener('click', () => { imageInput.click(); });
+        document.querySelector('.input-controls').insertBefore(paperclipButton, chatInput);
+
+        removeAttachmentBtn.addEventListener('click', () => {
+            selectedFile = null;
+            imageInput.value = '';
+            attachmentPreview.classList.add('hidden');
+            sendButton.disabled = chatInput.value.trim() === '';
+        });
+
+        emojiButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            emojiBarContainer.classList.toggle('open');
+            if (emojiBarContainer.classList.contains('open')) {
+                const inputAreaHeight = inputArea.clientHeight;
+                inputArea.style.transform = `translateY(-${emojiBarContainer.clientHeight}px)`;
+                chatContainer.style.paddingBottom = `calc(var(--spacing-lg) + 55px + ${emojiBarContainer.clientHeight}px + 20px)`;
+            } else {
+                inputArea.style.transform = 'translateY(0)';
+                chatContainer.style.paddingBottom = `calc(var(--spacing-lg) + 55px + 70px)`;
+            }
+        });
+
+        closeEmojiBarBtn.addEventListener('click', () => { 
+            emojiBarContainer.classList.remove('open');
+            inputArea.style.transform = 'translateY(0)';
+            chatContainer.style.paddingBottom = `calc(var(--spacing-lg) + 55px + 70px)`;
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!emojiBarContainer.contains(e.target) && e.target !== emojiButton && !e.target.closest('.emoji-bar-container')) {
+                emojiBarContainer.classList.remove('open');
+                inputArea.style.transform = 'translateY(0)';
+                chatContainer.style.paddingBottom = `calc(var(--spacing-lg) + 55px + 70px)`;
+            }
+        });
+
+        emojiSectionTabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const target = e.currentTarget.dataset.target;
+                switchEmojiSection(target);
+            });
+        });
+        
+        letterBtn.addEventListener('click', () => { chatInput.value = "@Letter "; chatInput.focus(); });
+        codeBtn.addEventListener('click', () => { chatInput.value = "@Code "; chatInput.focus(); });
+        storyBtn.addEventListener('click', () => { chatInput.value = "@Story "; chatInput.focus(); });
+        helpBtn.addEventListener('click', () => { chatInput.value = "@Help "; chatInput.focus(); });
+        
+        chatMessagesDiv.addEventListener('click', function(e) {
+            if (e.target.tagName === 'IMG' && e.target.classList.contains('ai-image')) {
+                imageModal.style.display = "flex";
+                imageModalContent.src = e.target.src;
+            }
+        });
+
+        closeImageModalBtn.addEventListener('click', function() {
+            imageModal.style.display = "none";
+        });
+        
+        modelChooseBtn.addEventListener('click', function() {
+            modelModal.style.display = 'flex';
+        });
+
+        plassBtn.addEventListener('click', function() {
+            plassBtn.classList.add('active');
+            imagineBtn.classList.remove('active');
+            selectedModel = 'Plass';
+            modelNameText.textContent = 'Plass';
+            modelModal.style.display = 'none';
+            showToast('Model switched to Plass.');
+        });
+        
+        imagineBtn.addEventListener('click', function() {
+            imagineBtn.classList.add('active');
+            plassBtn.classList.remove('active');
+            selectedModel = 'Imagine';
+            modelNameText.textContent = 'Imagine';
+            modelModal.style.display = 'none';
+            chatInput.placeholder = "Describe the image you want to create...";
+            autoResizeTextarea();
+            sendButton.disabled = false;
+            showToast('Model switched to Imagine. Image generation enabled.');
+        });
+        
+        window.addEventListener('click', function(event) {
+            if (event.target === modelModal) {
+                modelModal.style.display = 'none';
+            }
+            if (event.target === settingsModal) {
+                settingsModal.style.display = 'none';
+            }
+            if (event.target === apiModal) {
+                apiModal.style.display = 'none';
+            }
+        });
+        
+        function toggleNav() {
+            menuModal.classList.toggle('show');
+            if (menuModal.classList.contains('show')) {
+                 renderChatList();
+            }
+        }
+        
+        function closeNav(event) {
+            if (event && event.target.id === 'menu-modal') {
+                menuModal.classList.remove('show');
+            } else if (!event) {
+                menuModal.classList.remove('show');
+            }
+        }
+        
+        chatSearchInput.addEventListener('input', (e) => {
+            const query = e.target.value;
+            renderChatList(query);
+        });
+
+        function initChat() {
+            populateEmojiBar();
+            loadChats();
+            chatInput.focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const loadingText = document.querySelector('.loading-text');
+            if (loadingText) {
+                loadingText.remove();
+            }
+
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 1000);
+                initChat();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
